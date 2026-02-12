@@ -74,7 +74,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@PreviewScreenSizes
+//@PreviewScreenSizes
 @Composable
 fun CobaApp(
     productList: List<Products> = emptyList(),
@@ -138,6 +138,10 @@ fun CobaApp(
                     colors = ButtonDefaults.buttonColors(
                         containerColor = buttonColor,
                         disabledContainerColor = Color.Black
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(
+                        defaultElevation = 8.dp,
+                        pressedElevation = 0.dp
                     ),
                     interactionSource = interactionSource
                 ) {
