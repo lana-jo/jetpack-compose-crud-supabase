@@ -16,25 +16,51 @@ data class Products(
     var image: String? = null
 )
 
-
 class SupabaseModule {
-    private var client = createSupabaseClient(
+    private val client = createSupabaseClient(
         supabaseUrl = BuildConfig.BASE_URL,
         supabaseKey = BuildConfig.API_KEY
-    ){
+    ) {
         install(Postgrest)
     }
 
-    suspend fun listProduct(): MutableList<Products>{
-        return withContext(Dispatchers.IO){
-            client.postgrest["products"].select().decodeList<Products>().toMutableList()
+    suspend fun listProduct(): List<Products> {
+        return withContext(Dispatchers.IO) {
+            client.postgrest["products"].select().decodeList<Products>()
         }
+    }
 
+    suspend fun updateProduct(id: String?, list: List<Pair<String, String>>) {
+        if (id == null) return
+        withContext(Dispatchers.IO) {
+            client.postgrest.from("products").update({
+                list.forEach { (key, value) ->
+                    set(key, value)
+                }
+            }) {
+                filter {
+                    eq("id", id)
+                }
+            }
+        }
     }
 
     suspend fun insertProduct(product: Products) {
         withContext(Dispatchers.IO) {
-            client.postgrest["products"].insert(product)
+            client.postgrest["products"].insert(product) {
+                select()
+            }.decodeSingle<Products>()
+        }
+    }
+
+    suspend fun deleteProduct(id: String?) {
+        if (id == null) return
+        withContext(Dispatchers.IO) {
+            client.postgrest["products"].delete {
+                filter {
+                    eq("id", id)
+                }
+            }
         }
     }
 }
